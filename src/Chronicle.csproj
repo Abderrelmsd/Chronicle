@@ -4,6 +4,7 @@
     <PackageProjectUrl>https://github.com/Abderrelmsd/Chronicle</PackageProjectUrl>
     <PackageId>Chronicle</PackageId>
     <Description>Immutable, tamper-evident audit and history layer: hash-chained entries, PII crypto-shredding, archive-only retention, pluggable store.</Description>
+    <PackageTags>dotnet;csharp;audit-log;tamper-evident;gdpr;compliance</PackageTags>
     <RootNamespace>Chronicle</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
