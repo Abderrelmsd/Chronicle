@@ -4,6 +4,10 @@ All notable changes to Chronicle are recorded here. The format follows [Keep a C
 
 ## [Unreleased]
 
+### Changed
+
+- Internal package references aligned to the versions now in this set: Bedrock 0.1.0 to 0.4.1, Cipher 0.1.0 to 0.2.0.
+
 ### Added
 
 - GitHub Actions workflow that restores, builds, tests and packs on every push and pull request.
