@@ -6,7 +6,7 @@ All notable changes to Chronicle are recorded here. The format follows [Keep a C
 
 ### Changed
 
-- NuGet package ID is now `abderrelmsd.Chronicle` (the `abderrelmsd.` prefix avoids clashes on nuget.org). Namespaces and assembly names are unchanged. Packages come from nuget.org, so the GitHub Packages feed and its sign-in are gone from `nuget.config` and CI.
+- NuGet package ID is now `Abderrelmsd.Chronicle` (the `Abderrelmsd.` prefix avoids clashes on nuget.org). Namespaces and assembly names are unchanged. Packages come from nuget.org, so the GitHub Packages feed and its sign-in are gone from `nuget.config` and CI.
 - Internal package references aligned to the versions now in this set: Bedrock 0.1.0 to 0.4.1, Cipher 0.1.0 to 0.2.0.
 
 ### Added
