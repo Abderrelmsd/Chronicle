@@ -18,24 +18,40 @@ internal sealed class ChronicleService(IChronicleStore store, IEncryptionService
 
     // ---- write ---------------------------------------------------------------------------------------------
 
-    public async Task<AuditEntry> RecordAsync(AuditRecord record, CancellationToken ct = default)
+    public async Task<AuditEntry> RecordAsync(AuditRecord record, CancellationToken ct = default) =>
+        await AppendAsync(await PrepareAsync(record, ct), ct);
+
+    /// <summary>Validates the record, resolves its chain and encrypts its personal data: everything but the chain link.</summary>
+    internal async Task<PreparedEntry> PrepareAsync(AuditRecord record, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(record.Action)) throw new ArgumentException("Action is required.", nameof(record));
         var chain = ResolveChain(record.TenantId);
         var pii = record.Pii ?? new Dictionary<string, string>();
         if (pii.Count > 0 && string.IsNullOrWhiteSpace(record.SubjectId)) throw new ArgumentException("PII requires a SubjectId (whose key encrypts it).", nameof(record));
 
-        await EnsureKey(_o.SealKeyId, ct);
         var id = Guid.NewGuid();
         var encrypted = await EncryptPii(chain, record.SubjectId, id, pii, ct);
-        var dataJson = (record.Data ?? new JsonObject()).ToJsonString();
+        return new PreparedEntry(id, chain, ToStoredPrecision(record.OccurredAt ?? time.GetUtcNow()), record.Action, record.EntityType, record.EntityId, record.Actor, record.SubjectId,
+            (record.Data ?? new JsonObject()).ToJsonString(), encrypted, string.IsNullOrWhiteSpace(record.Scope) ? null : record.Scope);
+    }
 
+    /// <summary>
+    /// The time as storage keeps it: UTC, whole microseconds. The hash covers the time, so it must be computed from exactly the value that
+    /// is read back; Postgres timestamptz (and most databases) drop .NET's sub-microsecond ticks, which Linux clocks do produce.
+    /// </summary>
+    internal static DateTimeOffset ToStoredPrecision(DateTimeOffset time)
+        => new(time.UtcTicks - time.UtcTicks % (TimeSpan.TicksPerMillisecond / 1000), TimeSpan.Zero);
+
+    /// <summary>Links a prepared entry to the head of its chain, seals it and appends it, retrying when another writer appended first.</summary>
+    internal async Task<AuditEntry> AppendAsync(PreparedEntry prepared, CancellationToken ct)
+    {
+        await EnsureKey(_o.SealKeyId, ct);
         for (var attempt = 0; attempt < _o.MaxAppendAttempts; attempt++)
         {
-            var head = await store.GetHeadAsync(chain, ct);
+            var head = await store.GetHeadAsync(prepared.Chain, ct);
             var prev = head?.Hash ?? Genesis;
-            var unsealed = new AuditEntry(id, chain, (head?.Sequence ?? 0) + 1, record.OccurredAt ?? time.GetUtcNow(), record.Action, record.EntityType, record.EntityId,
-                record.Actor, record.SubjectId, dataJson, encrypted, prev, [], 0, []);
+            var unsealed = new AuditEntry(prepared.Id, prepared.Chain, (head?.Sequence ?? 0) + 1, prepared.OccurredAt, prepared.Action, prepared.EntityType, prepared.EntityId,
+                prepared.Actor, prepared.SubjectId, prepared.DataJson, prepared.Pii, prev, [], 0, [], Scope: prepared.Scope);
             var hash = EntryHasher.Chain(prev, EntryHasher.Canonical(unsealed));
             var seal = await hmac.SignAsync(_o.SealKeyId, hash, ct);
             var entry = unsealed with { Hash = hash, Seal = seal.Value, SealKeyVersion = seal.KeyVersion };
@@ -61,6 +77,12 @@ internal sealed class ChronicleService(IChronicleStore store, IEncryptionService
     {
         query ??= new ChronicleQuery();
         return store.QueryAsync(ResolveChain(query.TenantId), query with { Take = Math.Clamp(query.Take, 1, 1000) }, ct);
+    }
+
+    public Task<ChronicleSummary> SummarizeAsync(ChronicleQuery? query = null, CancellationToken ct = default)
+    {
+        query ??= new ChronicleQuery();
+        return store.SummarizeAsync(ResolveChain(query.TenantId), query, ct);
     }
 
     public async Task<IReadOnlyList<RevealedField>> RevealAsync(AuditEntry entry, CancellationToken ct = default)
