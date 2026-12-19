@@ -7,7 +7,7 @@ Use it for audit logs, compliance history, and any place you need to prove that 
 ## Install
 
 ```bash
-dotnet add package Chronicle
+dotnet add package abderrelmsd.Chronicle
 ```
 
 ## Quick start

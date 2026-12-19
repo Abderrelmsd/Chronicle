@@ -2,7 +2,7 @@
   <PropertyGroup>
     <RepositoryUrl>https://github.com/Abderrelmsd/Chronicle</RepositoryUrl>
     <PackageProjectUrl>https://github.com/Abderrelmsd/Chronicle</PackageProjectUrl>
-    <PackageId>Chronicle</PackageId>
+    <PackageId>abderrelmsd.Chronicle</PackageId>
     <Description>Immutable, tamper-evident audit and history layer: hash-chained entries, PII crypto-shredding, archive-only retention, pluggable store.</Description>
     <PackageTags>dotnet;csharp;audit-log;tamper-evident;gdpr;compliance</PackageTags>
     <RootNamespace>Chronicle</RootNamespace>
@@ -12,8 +12,8 @@
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.12" />
     <PackageReference Include="Microsoft.Extensions.Options" Version="10.0.12" />
     <PackageReference Include="Microsoft.Extensions.Options.DataAnnotations" Version="10.0.12" />
-    <PackageReference Include="Bedrock" Version="0.4.1" />
-    <PackageReference Include="Cipher" Version="0.2.0" />
+    <PackageReference Include="abderrelmsd.Bedrock" Version="0.4.1" />
+    <PackageReference Include="abderrelmsd.Cipher" Version="0.2.0" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Chronicle.Tests" />
