@@ -6,6 +6,7 @@ All notable changes to Chronicle are recorded here. The format follows [Keep a C
 
 ### Changed
 
+- Depends on `Abderrelmsd.Bedrock` 0.6.0, `Abderrelmsd.Cipher` 0.4.0; the package version is 0.4.1.
 - Requires .NET 11 (was .NET 10), with the newest stable libraries; the package version is 0.4.0.
 - Now includes the work from the feature branches (`feature/microsecond-time`, `feature/outbox`); the package version is 0.3.0. Earlier history lives on those branches.
 - NuGet package ID is now `Abderrelmsd.Chronicle` (the `Abderrelmsd.` prefix avoids clashes on nuget.org). Namespaces and assembly names are unchanged. Packages come from nuget.org, so the GitHub Packages feed and its sign-in are gone from `nuget.config` and CI.
